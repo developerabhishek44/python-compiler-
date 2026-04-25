@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Abhi Python Compiler (Mobile)</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <style>
+        body {
+            font-family: 'Courier New', monospace;
+            background: #1e1e1e;
+            color: white;
+            margin: 0;
+            padding: 20px;
+        }
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+        h1 {
+            text-align: center;
+            color: #007acc;
+        }
+        textarea {
+            width: 100%;
+            height: 300px;
+            background: #252526;
+            color: white;
+            border: 1px solid #333;
+            padding: 10px;
+            font-size: 14px;
+            font-family: 'Courier New', monospace;
+        }
+        button {
+            background: #007acc;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            margin: 10px 5px;
+            cursor: pointer;
+            border-radius: 5px;
+        }
+        button:hover {
+            background: #005999;
+        }
+        .output {
+            background: black;
+            color: lime;
+            padding: 10px;
+            border: 1px solid #333;
+            white-space: pre-wrap;
+            min-height: 150px;
+            font-family: 'Courier New', monospace;
+        }
+        .buttons {
+            text-align: center;
+            margin: 20px 0;
+        }
+        .info {
+            background: #333;
+            padding: 15px;
+            border-radius: 5px;
+            margin: 20px 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Python Abhi Python Compiler</h1>
+
+        <div class="info">
+            <strong>Mobile-Friendly Python Compiler</strong><br>
+            Write Python code below and click Run to execute!
+        </div>
+
+        <div class="buttons">
+            <button onclick="runCode()">▶ Run Code</button>
+            <button onclick="clearAll()">Clear</button>
+        </div>
+
+        <h3>Code Editor:</h3>
+        <textarea id="codeEditor" placeholder="Write your Python code here...
+
+# Example:
+print('Hello from Abhi Compiler! (Mobile)')
+for i in range(3):
+    print(f'Count: {i+1}')"></textarea>
+
+        <h3>Output:</h3>
+        <div class="output" id="output">Welcome to Abhi Python Compiler! (Mobile)
+Write your Python code above and click Run.</div>
+    </div>
+
+    <script>
+        // Simple Python-like interpreter for basic operations
+        function runCode() {
+            const code = document.getElementById('codeEditor').value;
+            const output = document.getElementById('output');
+
+            if (!code.trim()) {
+                output.textContent = 'Please write some code first! (Memo)';
+                return;
+            }
+
+            try {
+                let result = '';
+                const lines = code.split('\n');
+
+                for (let line of lines) {
+                    line = line.trim();
+                    if (!line || line.startsWith('#')) continue;
+
+                    // Handle print statements
+                    if (line.startsWith('print(')) {
+                        const content = line.slice(6, -1); // Remove print( and )
+                        if (content.startsWith("'") && content.endsWith("'")) {
+                            result += content.slice(1, -1) + '\n';
+                        } else if (content.startsWith('"') && content.endsWith('"')) {
+                            result += content.slice(1, -1) + '\n';
+                        } else {
+                            result += eval(content) + '\n';
+                        }
+                    }
+                    // Handle variable assignments
+                    else if (line.includes('=')) {
+                        eval(line);
+                    }
+                    // Handle for loops (basic)
+                    else if (line.startsWith('for ')) {
+                        // Simple for loop handling
+                        const match = line.match(/for (\w+) in range\((\d+)\):/);
+                        if (match) {
+                            const varName = match[1];
+                            const count = parseInt(match[2]);
+                            window[varName] = 0; // Initialize
+                            for (let i = 0; i < count; i++) {
+                                window[varName] = i;
+                                // Look for next line with print
+                                const nextIndex = lines.indexOf(line) + 1;
+                                if (nextIndex < lines.length) {
+                                    const nextLine = lines[nextIndex].trim();
+                                    if (nextLine.startsWith('    print(')) {
+                                        const content = nextLine.slice(10, -1);
+                                        if (content.includes(varName)) {
+                                            result += eval('`' + content.replace(/\{/g, '${') + '`') + '\n';
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+
+                if (!result.trim()) {
+                    result = 'Code executed successfully! (Success)\n\nNote: This is a basic interpreter.\nFor advanced Python features, use the web version.';
+                }
+
+                output.textContent = result;
+            } catch (error) {
+                output.textContent = `Error: ${error.message}\n\nThis is a simplified interpreter.\nFor full Python support, use the web version.`;
+            }
+        }
+
+        function clearAll() {
+            document.getElementById('codeEditor').value = '';
+            document.getElementById('output').textContent = 'Cleared! (Trash)';
+        }
+    </script>
+</body>
+</html>
